@@ -18,6 +18,8 @@ import {
   Lock,
   Info,
   AlertTriangle,
+  Star,
+  Trophy,
 } from "lucide-react";
 import { PageHero } from "../components/PageHero";
 import { Reveal } from "./index";
@@ -29,6 +31,10 @@ const WHATSAPP_HELP =
 
 type Broker = {
   id: string;
+  rank: number;
+  rating: number;
+  scores: { label: string; value: number }[];
+  verdict: string;
   name: ReactNode;
   plainName: string;
   tagline: string;
@@ -52,6 +58,18 @@ type Broker = {
 const brokers: Broker[] = [
   {
     id: "ic-markets",
+    rank: 1,
+    rating: 4.8,
+    scores: [
+      { label: "Spreads & fees", value: 4.9 },
+      { label: "Execution speed", value: 4.9 },
+      { label: "Regulation & trust", value: 4.8 },
+      { label: "Platforms & tools", value: 4.7 },
+      { label: "Market range", value: 4.4 },
+      { label: "Beginner support", value: 4.6 },
+    ],
+    verdict:
+      "Our #1 pick and the broker our mentors trade on every day. Unbeatable raw spreads and execution for scalping, day trading and expert advisors.",
     name: (
       <>
         IC <span className="text-gold">Markets</span>
@@ -88,6 +106,18 @@ const brokers: Broker[] = [
   },
   {
     id: "blackbull",
+    rank: 2,
+    rating: 4.6,
+    scores: [
+      { label: "Spreads & fees", value: 4.5 },
+      { label: "Execution speed", value: 4.6 },
+      { label: "Regulation & trust", value: 4.4 },
+      { label: "Platforms & tools", value: 4.8 },
+      { label: "Market range", value: 4.9 },
+      { label: "Beginner support", value: 4.6 },
+    ],
+    verdict:
+      "A very close #2. The widest choice of markets of any broker we recommend, plus built-in copy trading, making it ideal for multi-asset and longer-term traders.",
     name: (
       <>
         BlackBull <span className="text-gold-light">Markets</span>
@@ -219,6 +249,23 @@ export const Route = createFileRoute("/broker")({
           })),
         }),
       },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Apex Forex Academy recommended brokers",
+          itemListOrder: "https://schema.org/ItemListOrderAscending",
+          itemListElement: [...brokers]
+            .sort((a, b) => a.rank - b.rank)
+            .map(b => ({
+              "@type": "ListItem",
+              position: b.rank,
+              name: b.plainName,
+              url: b.href,
+            })),
+        }),
+      },
     ],
   }),
   component: BrokerPage,
@@ -269,6 +316,38 @@ function BrokerPage() {
         </div>
       </section>
 
+      {/* Rankings */}
+      <section className="relative py-16">
+        <div className="absolute inset-0 grid-bg opacity-20" />
+        <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
+          <Reveal>
+            <div className="text-center">
+              <span className="font-sub text-[11px] font-bold uppercase tracking-[0.15em] text-gold">Apex broker rankings</span>
+              <h2 className="mt-3 font-display text-3xl font-black sm:text-4xl">
+                How our mentors <span className="text-gradient">rank them</span>
+              </h2>
+              <p className="mx-auto mt-4 max-w-2xl font-sub text-sm text-muted-foreground sm:text-base">
+                Scored out of 5 across the six things that matter most to a new trader, based on daily use in our live sessions.
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-2">
+            {[...brokers]
+              .sort((a, b) => a.rank - b.rank)
+              .map((b, i) => (
+                <Reveal key={b.id} delay={i * 120}>
+                  <RankingCard broker={b} />
+                </Reveal>
+              ))}
+          </div>
+          <p className="mx-auto mt-6 max-w-3xl text-center font-sub text-xs text-muted-foreground/80">
+            Scores are the Apex mentoring team's own assessment from daily use in live sessions and are reviewed periodically. They are
+            not independent reviews.
+          </p>
+        </div>
+      </section>
+
       {/* Comparison */}
       <section className="relative py-16">
         <div className="mx-auto max-w-7xl px-5 lg:px-8">
@@ -301,6 +380,8 @@ function BrokerPage() {
                   <tbody>
                     {(
                       [
+                        ["Apex rank", (b: Broker) => `#${b.rank}`],
+                        ["Mentor rating", (b: Broker) => `${b.rating.toFixed(1)} / 5`],
                         ["Founded", (b: Broker) => b.founded],
                         ["Headquarters", (b: Broker) => b.hq],
                         ["Regulation", (b: Broker) => b.regulation],
@@ -532,9 +613,20 @@ function BrokerCard({ broker }: { broker: Broker }) {
       />
 
       <div className="relative flex flex-1 flex-col p-8 lg:p-10">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 font-sub text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
-          <BadgeCheck size={12} /> Apex Partner Broker
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-sub text-[10px] font-bold uppercase tracking-[0.2em] ${
+              broker.rank === 1
+                ? "bg-gradient-to-r from-gold to-gold-light text-navy shadow-[0_0_18px_rgba(212,168,76,0.5)]"
+                : "border border-silver/40 bg-silver/10 text-silver"
+            }`}
+          >
+            <Trophy size={12} /> #{broker.rank} Apex pick
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 font-sub text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
+            <BadgeCheck size={12} /> Partner Broker
+          </span>
+        </div>
         <div className="mt-5 flex items-center gap-4">
           <div
             className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border bg-navy"
@@ -548,6 +640,15 @@ function BrokerCard({ broker }: { broker: Broker }) {
               Est. {broker.founded} · {broker.hq}
             </p>
           </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Stars value={broker.rating} size={16} />
+          <span className="font-display text-base font-black text-white">
+            {broker.rating.toFixed(1)}
+            <span className="text-muted-foreground"> / 5</span>
+          </span>
+          <span className="font-sub text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">Apex mentor rating</span>
         </div>
 
         <p className="mt-7 font-display text-lg font-bold leading-snug text-silver">{broker.tagline}</p>
@@ -605,6 +706,101 @@ function BrokerCard({ broker }: { broker: Broker }) {
             <ShieldCheck size={13} className="text-gold" /> Opens the broker's secure registration page in a new tab.
           </p>
         </div>
+      </div>
+    </article>
+  );
+}
+
+function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${value.toFixed(1)} out of 5 stars`} role="img">
+      {[0, 1, 2, 3, 4].map(i => {
+        const fill = Math.max(0, Math.min(1, value - i));
+        return (
+          <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
+            <Star size={size} className="absolute inset-0 text-white/15" fill="currentColor" strokeWidth={0} />
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+              <Star size={size} className="text-gold" fill="currentColor" strokeWidth={0} />
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+function RankingCard({ broker }: { broker: Broker }) {
+  const top = broker.rank === 1;
+  return (
+    <article
+      className={`relative flex h-full flex-col overflow-hidden rounded-3xl border bg-[rgba(5,15,40,0.65)] p-8 backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 lg:p-10 ${
+        top ? "border-gold/40 shadow-[0_0_50px_rgba(212,168,76,0.18)]" : "border-white/8"
+      }`}
+    >
+      {top && (
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(212,168,76,0.22),transparent_55%)]" />
+      )}
+      <div className="relative flex flex-wrap items-start justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <div
+            className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl font-display text-2xl font-black ${
+              top
+                ? "bg-gradient-to-br from-gold to-gold-light text-navy shadow-[0_0_28px_rgba(212,168,76,0.55)]"
+                : "border border-silver/40 bg-silver/10 text-silver"
+            }`}
+          >
+            #{broker.rank}
+          </div>
+          <div>
+            <p className="font-sub text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              {top ? "Top ranked broker" : "Runner-up"}
+            </p>
+            <h3 className="mt-1 font-display text-2xl font-black tracking-tight text-white">{broker.name}</h3>
+          </div>
+        </div>
+        <div className="text-left sm:text-right">
+          <div className="font-display text-4xl font-black leading-none text-white">
+            {broker.rating.toFixed(1)}
+            <span className="text-lg text-muted-foreground"> / 5</span>
+          </div>
+          <div className="mt-2 sm:flex sm:justify-end">
+            <Stars value={broker.rating} size={18} />
+          </div>
+        </div>
+      </div>
+
+      <ul className="relative mt-8 space-y-4">
+        {broker.scores.map(sc => (
+          <li key={sc.label}>
+            <div className="flex items-center justify-between font-sub text-sm">
+              <span className="text-silver/90">{sc.label}</span>
+              <span className="font-display font-black text-white">{sc.value.toFixed(1)}</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-gold-deep via-gold to-gold-light shadow-[0_0_12px_rgba(212,168,76,0.6)]"
+                style={{ width: `${(sc.value / 5) * 100}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <p className="relative mt-7 font-sub text-sm leading-relaxed text-muted-foreground">{broker.verdict}</p>
+
+      <div className="relative mt-auto pt-7">
+        <a
+          href={broker.href}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 font-sub text-xs font-bold uppercase tracking-[0.18em] transition-transform hover:scale-[1.03] sm:w-auto ${
+            top
+              ? "bg-gradient-to-r from-gold to-gold-light text-navy shadow-[0_0_24px_rgba(212,168,76,0.5)]"
+              : "border border-gold/40 bg-gold/10 text-gold hover:bg-gold hover:text-navy"
+          }`}
+        >
+          Open {broker.plainName} account <ArrowUpRight size={14} />
+        </a>
       </div>
     </article>
   );
