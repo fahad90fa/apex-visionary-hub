@@ -9,6 +9,7 @@ const entries = [
   { path: "/vision", changefreq: "monthly", priority: "0.7" },
   { path: "/facilities", changefreq: "monthly", priority: "0.9" },
   { path: "/charts", changefreq: "daily", priority: "0.8" },
+  { path: "/broker", changefreq: "monthly", priority: "0.8" },
   { path: "/news", changefreq: "daily", priority: "0.8" },
   { path: "/location", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.9" },

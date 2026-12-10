@@ -46,6 +46,7 @@ export function Footer() {
             { label: "Team", to: "/team" },
             { label: "Vision", to: "/vision" },
             { label: "Facilities", to: "/facilities" },
+            { label: "Broker", to: "/broker" },
             { label: "Location", to: "/location" },
             { label: "Contact", to: "/contact" },
             { label: "Social Media", to: "/social" },

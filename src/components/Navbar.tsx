@@ -9,6 +9,7 @@ const links = [
   { to: "/vision", label: "Vision" },
   { to: "/facilities", label: "Facilities" },
   { to: "/charts", label: "Charts" },
+  { to: "/broker", label: "Broker" },
   { to: "/news", label: "News" },
   { to: "/location", label: "Location" },
   { to: "/contact", label: "Contact" },
@@ -51,13 +52,13 @@ export function Navbar() {
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  className={`group relative px-3 py-2 font-sub text-sm font-medium tracking-wide transition-colors ${
+                  className={`group relative px-2 py-2 font-sub text-[13px] font-medium tracking-wide transition-colors xl:px-3 xl:text-sm ${
                     active ? "text-gold" : "text-muted-foreground hover:text-white"
                   }`}
                 >
                   {l.label}
                   <span
-                    className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-gradient-to-r from-gold to-silver transition-transform duration-300 ${
+                    className={`absolute inset-x-2 -bottom-0.5 h-px origin-left xl:inset-x-3 bg-gradient-to-r from-gold to-silver transition-transform duration-300 ${
                       active ? "scale-x-100 shadow-[0_0_8px_#d4a84c]" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
